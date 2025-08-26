@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <title>الذكاء الحسابي</title>
+    <style>
+        body {
+            background-color: #0a0f2c;
+            color: white;
+            font-family: Arial;
+            text-align: center;
+            margin: 0;
+            padding: 0;
+        }
+        .game-container {
+            padding: 20px;
+            max-width: 600px;
+            margin: auto;
+        }
+        button {
+            display: block;
+            width: 90%;
+            margin: 10px auto;
+            padding: 15px;
+            font-size: 18px;
+            background-color: #1f3bb3;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        button:hover {
+            background-color: #294ee4;
+        }
+        #progress {
+            margin-top: 20px;
+            font-size: 20px;
+            color: #ffd700;
+        }
+        #timer {
+            font-size: 24px;
+            color: #ff4444;
+            margin-bottom: 15px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="game-container">
+        <h1>الذكاء الحسابي </h1>
+        <div id="timer">30 ثانية</div>
+        <div id="question-box"></div>
+        <div id="options-box"></div>
+        <div id="progress">الجائزة الحالية: $0</div>
+        <button id="restart-btn" style="display:none;">إعادة اللعب</button>
+    </div>
+
+    <script>
+        const questions = [
+            {question: "ماهو ناتج 7*8", options: ["65", "56", "15", "54"], answer: "56"},
+            {question: "كم عدد الزواية في المثلث؟", options: ["3", "8", "4", "6"], answer: "3"},
+            {question: "ماهو الرقم الذي اذا اضفت له 9 يصبح 15", options: ["8", "7", "6", "5"], answer: "6"},
+            {question: "كم ثانية ب5 دقائق ؟", options: ["100", "200", "300","400"], answer: "300"},
+            {question: "اذا كان مستطيل طوله عشره10سم وعرضه 4سم فماهي مساحته؟", options: ["40","14", "36","80"], answer:"40"},
+           
+        ];
+
+        const prizes = [100, 200, 300, 500, 1000, 2000, 4000, 8000, 16000, 32000, 64000, 125000, 250000, 500000, 1000000];
+
+        let currentQuestion = 0;
+        let score = 0;
+        let timer = 30;
+        let countdown;
+
+        const questionBox = document.getElementById('question-box');
+        const optionsBox = document.getElementById('options-box');
+        const progress = document.getElementById('progress');
+        const timerBox = document.getElementById('timer');
+        const restartBtn = document.getElementById('restart-btn');
+
+        function startTimer() {
+            clearInterval(countdown);
+            timer = 30;
+            timerBox.innerText = `${timer} ثانية`;
+            countdown = setInterval(() => {
+                timer--;
+                timerBox.innerText = `${timer} ثانية`;
+                if (timer <= 0) {
+                    clearInterval(countdown);
+                    alert("انتهى الوقت! الإجابة خاطئة.");
+                    endGame();
+                }
+            }, 1000);
+        }
+
+        function loadQuestion() {
+            startTimer();
+            const q = questions[currentQuestion];
+            questionBox.innerText = `السؤال ${currentQuestion + 1}: ${q.question}`;
+            optionsBox.innerHTML = '';
+
+            q.options.forEach(option => {
+                const btn = document.createElement('button');
+                btn.innerText = option;
+                btn.onclick = () => selectAnswer(option);
+                optionsBox.appendChild(btn);
+            });
+
+            progress.innerText = `الجائزة الحالية: $${prizes[currentQuestion]}`;
+        }
+
+        function selectAnswer(selected) {
+            clearInterval(countdown);
+            const correct = questions[currentQuestion].answer;
+            if (selected === correct) {
+                score = prizes[currentQuestion];
+                alert('إجابة صحيحة 🎉');
+                currentQuestion++;
+                if (currentQuestion >= questions.length) {
+                    endGame(true);
+                    return;
+                }
+                loadQuestion();
+            } else {
+                alert(`إجابة خاطئة! الإجابة الصحيحة هي: ${correct}`);
+                endGame();
+            }
+        }
+
+        function endGame(won=false) {
+            clearInterval(countdown);
+            optionsBox.innerHTML = '';
+            questionBox.innerText = won ? "مبروك! فزت بالجائزة الكبرى 🏆" : "انتهت اللعبة!";
+            progress.innerText = `رصيدك النهائي: $${score}`;
+            restartBtn.style.display = "block";
+            timerBox.style.display = "none";
+        }
+
+        restartBtn.onclick = () => {
+            currentQuestion = 0;
+            score = 0;
+            restartBtn.style.display = "none";
+            timerBox.style.display = "block";
+            loadQuestion();
+        }
+
+        loadQuestion();
+    </script>
+
+</body>
+</html>
